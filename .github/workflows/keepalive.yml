@@ -2,19 +2,25 @@ name: Keep Workflows Alive
 
 on:
   schedule:
-    - cron: "0 0 * * *"  # 每天 UTC 0 点检查一次
-  workflow_dispatch:      # 保留手动触发，方便测试
+    - cron: "0 0 */28 * *"  # 每28天自动跑一次
+  workflow_dispatch:         # 支持手动测试
 
 jobs:
   keepalive:
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # 关键：必须要有写入权限才能推送空提交
+      contents: write        # 允许推送空提交
     steps:
-      - uses: actions/checkout@v4
-      - name: Keepalive Workflow (Dummy Commit Mode)
-        uses: gautamkrishnar/keepalive-workflow@v2
-        with:
-          use_api: false             # 关闭 API 模式，启用空提交模式
-          time_elapsed: "45"         # 距离上次提交超过 45 天时触发（默认 50 天）[reference:2]
-          commit_message: "chore: auto keepalive commit [skip ci]"
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Create empty commit
+        run: git commit --allow-empty -m "chore: keep repository active [skip ci]"
+
+      - name: Push commit
+        run: git push
