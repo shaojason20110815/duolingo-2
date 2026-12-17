@@ -1,4 +1,4 @@
-name: Keep Workflows Alive
+name: keepalive
 
 on:
   schedule:
